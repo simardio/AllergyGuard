@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile Tests — AllergyGuard</title>
+  <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.20.0.css">
+</head>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+  <script src="https://code.jquery.com/qunit/qunit-2.20.0.js"></script>
+  <script type="module">
+    import { loadProfile, saveProfile, loadHistory, appendHistory, clearHistory } from '../modules/profile.js';
+
+    // Clear storage before and after each test for isolation
+    QUnit.testStart(() => localStorage.clear());
+    QUnit.testDone(()  => localStorage.clear());
+
+    QUnit.test('loadProfile returns defaults when nothing stored', (assert) => {
+      const profile = loadProfile();
+      assert.deepEqual(profile.allergens, []);
+      assert.deepEqual(profile.customAllergens, []);
+    });
+
+    QUnit.test('saveProfile + loadProfile round-trips correctly', (assert) => {
+      saveProfile({ allergens: ['peanuts', 'milk'], customAllergens: ['mango'] });
+      const profile = loadProfile();
+      assert.deepEqual(profile.allergens, ['peanuts', 'milk']);
+      assert.deepEqual(profile.customAllergens, ['mango']);
+    });
+
+    QUnit.test('loadProfile returns defaults when stored JSON is corrupt', (assert) => {
+      localStorage.setItem('allergyguard_profile', '{bad json}');
+      const profile = loadProfile();
+      assert.deepEqual(profile.allergens, []);
+      assert.deepEqual(profile.customAllergens, []);
+    });
+
+    QUnit.test('loadHistory returns empty array when nothing stored', (assert) => {
+      assert.deepEqual(loadHistory(), []);
+    });
+
+    QUnit.test('appendHistory prepends entries (newest first)', (assert) => {
+      appendHistory({ id: '1', productName: 'A', status: 'SAFE',   timestamp: 1 });
+      appendHistory({ id: '2', productName: 'B', status: 'DANGER', timestamp: 2 });
+      const history = loadHistory();
+      assert.equal(history[0].id, '2');
+      assert.equal(history[1].id, '1');
+    });
+
+    QUnit.test('appendHistory caps at 50 entries', (assert) => {
+      for (let i = 0; i < 55; i++) {
+        appendHistory({ id: String(i), productName: `P${i}`, status: 'SAFE', timestamp: i });
+      }
+      assert.equal(loadHistory().length, 50);
+    });
+
+    QUnit.test('clearHistory removes all entries', (assert) => {
+      appendHistory({ id: '1', productName: 'A', status: 'SAFE', timestamp: 1 });
+      clearHistory();
+      assert.deepEqual(loadHistory(), []);
+    });
+  </script>
+</body>
+</html>
