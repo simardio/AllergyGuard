@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Analyzer Tests — AllergyGuard</title>
+  <link rel="stylesheet" href="https://code.jquery.com/qunit/qunit-2.20.0.css">
+</head>
+<body>
+  <div id="qunit"></div>
+  <div id="qunit-fixture"></div>
+  <script src="https://code.jquery.com/qunit/qunit-2.20.0.js"></script>
+  <script type="module">
+    import { check, EU_ALLERGENS } from '../modules/analyzer.js';
+
+    QUnit.test('EU_ALLERGENS contains exactly 14 entries', (assert) => {
+      assert.equal(EU_ALLERGENS.length, 14);
+    });
+
+    QUnit.test('SAFE when profile has allergens but none match product', (assert) => {
+      const product = { allergens_tags: ['en:celery'], traces_tags: [], ingredients_text: 'water, salt' };
+      const profile  = { allergens: ['peanuts'], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'SAFE');
+      assert.deepEqual(result.matchedAllergens, []);
+    });
+
+    QUnit.test('DANGER when profile allergen appears in allergens_tags', (assert) => {
+      const product = { allergens_tags: ['en:peanuts'], traces_tags: [], ingredients_text: '' };
+      const profile  = { allergens: ['peanuts'], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'DANGER');
+      assert.ok(result.matchedAllergens.includes('peanuts'));
+    });
+
+    QUnit.test('strips language prefix from allergens_tags', (assert) => {
+      const product = { allergens_tags: ['fr:lait', 'en:milk'], traces_tags: [], ingredients_text: '' };
+      const profile  = { allergens: ['milk'], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'DANGER');
+    });
+
+    QUnit.test('WARNING when allergen only in traces_tags', (assert) => {
+      const product = { allergens_tags: [], traces_tags: ['en:peanuts'], ingredients_text: '' };
+      const profile  = { allergens: ['peanuts'], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'WARNING');
+      assert.ok(result.matchedAllergens.some((m) => m.includes('peanuts')));
+    });
+
+    QUnit.test('DANGER overrides WARNING when both apply', (assert) => {
+      const product = { allergens_tags: ['en:milk'], traces_tags: ['en:peanuts'], ingredients_text: '' };
+      const profile  = { allergens: ['milk', 'peanuts'], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'DANGER');
+    });
+
+    QUnit.test('WARNING for custom allergen found in ingredients_text', (assert) => {
+      const product = { allergens_tags: [], traces_tags: [], ingredients_text: 'water, mango extract, sugar' };
+      const profile  = { allergens: [], customAllergens: ['mango'] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'WARNING');
+      assert.ok(result.matchedAllergens.includes('mango'));
+    });
+
+    QUnit.test('custom allergen match is case-insensitive', (assert) => {
+      const product = { allergens_tags: [], traces_tags: [], ingredients_text: 'Red Dye 40, water' };
+      const profile  = { allergens: [], customAllergens: ['red dye 40'] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'WARNING');
+    });
+
+    QUnit.test('skips custom allergen matching when ingredients_text is absent', (assert) => {
+      const product = { allergens_tags: [], traces_tags: [] };
+      const profile  = { allergens: [], customAllergens: ['mango'] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'SAFE');
+    });
+
+    QUnit.test('SAFE when profile is empty', (assert) => {
+      const product = { allergens_tags: ['en:peanuts'], traces_tags: ['en:milk'], ingredients_text: 'peanuts' };
+      const profile  = { allergens: [], customAllergens: [] };
+      const result   = check(product, profile);
+      assert.equal(result.status, 'SAFE');
+      assert.deepEqual(result.matchedAllergens, []);
+    });
+  </script>
+</body>
+</html>
