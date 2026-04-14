@@ -63,11 +63,6 @@
   border-radius: 0 0 4px 0;
 }
 
-/* ── Result status banners ───────────────────────────────────── */
-.result-banner-danger  { background-color: var(--color-danger); }
-.result-banner-warning { background-color: var(--color-warning); }
-.result-banner-safe    { background-color: var(--color-safe); }
-
 /* ── Bottom nav ─────────────────────────────────────────────── */
 .nav-bar {
   /* iOS safe area — keeps nav above home indicator */
