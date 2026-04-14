@@ -1,0 +1,88 @@
+/* ── Brand tokens ────────────────────────────────────────────── */
+:root {
+  --color-safe:    #16a34a;
+  --color-warning: #ca8a04;
+  --color-danger:  #dc2626;
+  --color-brand:   #16a34a;
+}
+
+/* ── Screen visibility / transitions ────────────────────────── */
+.screen {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.screen.hidden {
+  display: none !important;
+}
+
+/* ── Scan line animation ─────────────────────────────────────── */
+@keyframes scanLine {
+  0%   { top: 0; }
+  100% { top: calc(100% - 2px); }
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 8px 3px rgba(239, 68, 68, 0.55);
+  animation: scanLine 2s ease-in-out infinite alternate;
+}
+
+/* ── Scanner frame corner accents ───────────────────────────── */
+.scan-frame {
+  position: relative;
+}
+
+.scan-frame::before,
+.scan-frame::after {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: #4ade80;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.scan-frame::before {
+  top: -2px;
+  left: -2px;
+  border-width: 3px 0 0 3px;
+  border-radius: 4px 0 0 0;
+}
+
+.scan-frame::after {
+  bottom: -2px;
+  right: -2px;
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 4px 0;
+}
+
+/* ── Result status banners ───────────────────────────────────── */
+.result-banner-danger  { background-color: var(--color-danger); }
+.result-banner-warning { background-color: var(--color-warning); }
+.result-banner-safe    { background-color: var(--color-safe); }
+
+/* ── Bottom nav ─────────────────────────────────────────────── */
+.nav-bar {
+  /* iOS safe area — keeps nav above home indicator */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.nav-btn {
+  transition: color 0.15s ease;
+}
+
+.nav-btn.active {
+  color: var(--color-brand);
+}
+
+/* ── Scanner glow ring ───────────────────────────────────────── */
+.scanner-container {
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.25);
+}
