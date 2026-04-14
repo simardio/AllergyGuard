@@ -12,8 +12,14 @@
   <script type="module">
     import { check, EU_ALLERGENS } from '../modules/analyzer.js';
 
-    QUnit.test('EU_ALLERGENS contains exactly 14 entries', (assert) => {
+    QUnit.test('EU_ALLERGENS contains exactly 14 entries with correct names', (assert) => {
       assert.equal(EU_ALLERGENS.length, 14);
+      const expected = [
+        'gluten', 'crustaceans', 'eggs', 'fish', 'peanuts',
+        'soy', 'milk', 'nuts', 'celery', 'mustard',
+        'sesame', 'sulphites', 'lupin', 'molluscs',
+      ];
+      assert.deepEqual(EU_ALLERGENS, expected);
     });
 
     QUnit.test('SAFE when profile has allergens but none match product', (assert) => {
@@ -33,10 +39,12 @@
     });
 
     QUnit.test('strips language prefix from allergens_tags', (assert) => {
-      const product = { allergens_tags: ['fr:lait', 'en:milk'], traces_tags: [], ingredients_text: '' };
-      const profile  = { allergens: ['milk'], customAllergens: [] };
+      // 'fr:peanuts' strips to 'peanuts' — proves the strip-and-compare path
+      const product = { allergens_tags: ['fr:peanuts'], traces_tags: [], ingredients_text: '' };
+      const profile  = { allergens: ['peanuts'], customAllergens: [] };
       const result   = check(product, profile);
       assert.equal(result.status, 'DANGER');
+      assert.ok(result.matchedAllergens.includes('peanuts'));
     });
 
     QUnit.test('WARNING when allergen only in traces_tags', (assert) => {
@@ -74,6 +82,19 @@
       const profile  = { allergens: [], customAllergens: ['mango'] };
       const result   = check(product, profile);
       assert.equal(result.status, 'SAFE');
+    });
+
+    QUnit.test('DANGER status is not downgraded when custom allergen also matches', (assert) => {
+      const product = {
+        allergens_tags: ['en:peanuts'],
+        traces_tags: [],
+        ingredients_text: 'water, mango extract',
+      };
+      const profile = { allergens: ['peanuts'], customAllergens: ['mango'] };
+      const result  = check(product, profile);
+      assert.equal(result.status, 'DANGER');
+      assert.ok(result.matchedAllergens.includes('peanuts'));
+      assert.ok(result.matchedAllergens.includes('mango'));
     });
 
     QUnit.test('SAFE when profile is empty', (assert) => {

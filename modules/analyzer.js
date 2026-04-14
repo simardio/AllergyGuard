@@ -20,6 +20,8 @@ function normalizeTag(tag) {
  * @param {object} product   - Raw product object from Open Food Facts API v2
  * @param {object} profile   - { allergens: string[], customAllergens: string[] }
  * @returns {{ status: 'SAFE'|'WARNING'|'DANGER', matchedAllergens: string[] }}
+ *   matchedAllergens entries are bare allergen names for confirmed matches,
+ *   and "allergen (traces)" strings for trace-only matches.
  */
 export function check(product, profile) {
   const { allergens = [], customAllergens = [] } = profile;
