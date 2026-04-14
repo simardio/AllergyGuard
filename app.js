@@ -63,6 +63,7 @@ async function startScannerSafe() {
   try {
     await startScanner(handleBarcode, setScannerStatus);
   } catch (err) {
+    currentScreen = 'result';
     showError('camera', () => navigate('scanner'));
   }
 }
