@@ -31,6 +31,7 @@ async function handleBarcode(barcode) {
       </div>
     `;
   }
+  currentScreen = 'result';
   showScreen('result');
 
   const profile = loadProfile();
@@ -102,10 +103,15 @@ function navigate(screen) {
 function wireCustomAllergenInput() {
   const input  = document.getElementById('custom-allergen-input');
   const addBtn = document.getElementById('custom-allergen-add');
-  const chips  = document.getElementById('custom-chips');
+
+  // Clone to strip old listeners — do this BEFORE defining addCustom
+  const newInput  = input?.cloneNode(true);
+  const newAddBtn = addBtn?.cloneNode(true);
+  input?.parentNode?.replaceChild(newInput,  input);
+  addBtn?.parentNode?.replaceChild(newAddBtn, addBtn);
 
   function addCustom() {
-    const val = input?.value.trim().toLowerCase();
+    const val = newInput?.value.trim().toLowerCase();
     if (!val) return;
     const profile = loadProfile();
     if (!profile.customAllergens.includes(val)) {
@@ -113,19 +119,18 @@ function wireCustomAllergenInput() {
       saveProfile(profile);
       renderCustomChips(profile.customAllergens);
     }
-    if (input) input.value = '';
+    if (newInput) newInput.value = '';
   }
-
-  // Remove old listeners by replacing nodes
-  const newInput  = input?.cloneNode(true);
-  const newAddBtn = addBtn?.cloneNode(true);
-  input?.parentNode?.replaceChild(newInput,  input);
-  addBtn?.parentNode?.replaceChild(newAddBtn, addBtn);
 
   newAddBtn?.addEventListener('click', addCustom);
   newInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') addCustom(); });
 
-  chips?.addEventListener('click', (e) => {
+  // Clone chips to strip old click listeners
+  const chipsEl  = document.getElementById('custom-chips');
+  const newChips = chipsEl?.cloneNode(true);
+  chipsEl?.parentNode?.replaceChild(newChips, chipsEl);
+
+  newChips?.addEventListener('click', (e) => {
     const btn = e.target.closest('.chip-remove');
     if (!btn) return;
     const val = btn.dataset.custom;
@@ -154,7 +159,7 @@ function wireHistoryTaps() {
     if (!entry) return;
 
     currentScreen = 'result';
-    showResult(
+    showResult(  // showResult calls showScreen('result') internally
       {
         product_name:     entry.productName,
         brands:           entry.brand,
