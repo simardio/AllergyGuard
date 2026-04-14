@@ -60,6 +60,19 @@
       clearHistory();
       assert.deepEqual(loadHistory(), []);
     });
+
+    QUnit.test('loadProfile returns defaults when stored JSON is valid but not an object', (assert) => {
+      localStorage.setItem('allergyguard_profile', 'null');
+      const profile = loadProfile();
+      assert.deepEqual(profile.allergens, []);
+      assert.deepEqual(profile.customAllergens, []);
+    });
+
+    QUnit.test('loadHistory returns empty array when stored JSON is valid but not an array', (assert) => {
+      localStorage.setItem('allergyguard_history', '{}');
+      const history = loadHistory();
+      assert.deepEqual(history, []);
+    });
   </script>
 </body>
 </html>

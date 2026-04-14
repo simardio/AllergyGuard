@@ -9,7 +9,9 @@ export function loadProfile() {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (!raw) return { allergens: [], customAllergens: [] };
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    return { allergens: [], customAllergens: [] };
   } catch {
     return { allergens: [], customAllergens: [] };
   }
@@ -31,7 +33,9 @@ export function loadHistory() {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     if (!raw) return [];
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed;
+    return [];
   } catch {
     return [];
   }
