@@ -37,19 +37,23 @@ export function renderProfile(profile, allergenList, onToggle) {
   const container = document.getElementById('allergen-toggles');
   if (!container) return;
 
-  container.innerHTML = allergenList.map((allergen) => `
+  // Clone to strip any previously attached change listeners
+  const fresh = container.cloneNode(false);
+  container.replaceWith(fresh);
+
+  fresh.innerHTML = allergenList.map((allergen) => `
     <label class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-gray-800 cursor-pointer select-none">
       <input
         type="checkbox"
         class="w-5 h-5 rounded accent-green-600 cursor-pointer"
-        data-allergen="${allergen}"
+        data-allergen="${escapeHtml(allergen)}"
         ${profile.allergens.includes(allergen) ? 'checked' : ''}>
-      <span class="capitalize text-gray-800 dark:text-gray-200 text-sm font-medium">${allergen}</span>
+      <span class="capitalize text-gray-800 dark:text-gray-200 text-sm font-medium">${escapeHtml(allergen)}</span>
     </label>
   `).join('');
 
-  container.addEventListener('change', () => {
-    const checked = [...container.querySelectorAll('input:checked')].map((el) => el.dataset.allergen);
+  fresh.addEventListener('change', () => {
+    const checked = [...fresh.querySelectorAll('input:checked')].map((el) => el.dataset.allergen);
     onToggle(checked);
   });
 
@@ -194,7 +198,7 @@ export function renderHistory(history) {
   statsEl.innerHTML = `
     <div class="grid grid-cols-4 gap-2 p-4 bg-white dark:bg-gray-800 rounded-2xl mb-4 text-center">
       <div>
-        <p class="text-2xl font-bold text-gray-900 dark:text-white">${history.length}</p>
+        <p class="text-2xl font-bold text-gray-900 dark:text-white">${Number(history.length)}</p>
         <p class="text-xs text-gray-400 mt-0.5">Total</p>
       </div>
       <div>
@@ -240,7 +244,7 @@ export function renderHistory(history) {
         </p>
       </div>
       <span class="px-2 py-1 rounded-full text-xs font-bold flex-shrink-0 ${badgeClass[item.status] ?? ''}">
-        ${item.status}
+        ${escapeHtml(item.status ?? '')}
       </span>
     </div>
   `).join('');
@@ -253,5 +257,6 @@ function escapeHtml(str) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
 }
